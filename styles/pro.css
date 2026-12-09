@@ -441,3 +441,17 @@ html body #app .bill-row .bill-amount.is-open-amount,html body #app :is(#dashboa
 html body #app #entryList .open-amount-note{flex-basis:100%;margin-top:6px;padding:7px 10px;border-radius:10px;background:#fff4cf;border:1px solid #f0c24a;color:#5c3b00;font-size:12px;font-weight:700}
 html body .app-dialog-actions button.is-choice{flex:1 1 100%;text-align:center;border:1px solid var(--link,#33415c)}
 html body .app-dialog-actions:has(.is-choice) button[data-dialog=cancel]{order:3;flex:1 1 100%}
+
+/* Lançar valor direto na lista */
+html body #app [data-amount-edit]{cursor:pointer}
+html body #app [data-amount-edit]:not(.is-open-amount){border-bottom:1px dashed currentColor}
+html body #app .amount-editor{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+html body #app .amount-editor input{width:104px;min-height:34px;padding:4px 8px;font-size:14px;text-align:right}
+html body #app .amount-editor button{width:auto;min-height:34px;min-width:34px;margin:0;padding:4px 8px;font-size:13px;border-radius:8px}
+html body #app .amount-editor .amount-cancel{background:transparent;color:inherit;border:1px solid currentColor}
+
+/* Sonhos: opções do planejamento */
+html body #app .goal-card .goal-actions{display:flex;flex-wrap:wrap;gap:8px;padding:0 20px 18px}
+html body #app .goal-card .goal-actions button{width:auto;flex:1 1 calc(50% - 8px);min-height:40px;margin:0;padding:8px 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px}
+html body #app .goal-card .goal-actions .danger{color:#b3261e}
+@media (min-width:640px){html body #app .goal-card .goal-actions button{flex:0 1 auto}}

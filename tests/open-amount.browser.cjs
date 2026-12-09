@@ -32,6 +32,11 @@ await openList();await a.evaluate(()=>{window.__scope='future'});await a.locator
 r=await rows();assert.deepEqual(r.filter(x=>x.n&&x.n>=3).map(x=>x.a),['222.00','222.00']);assert.equal(r.find(x=>x.n===2).a,'100.00');assert.equal((await a.evaluate(()=>window.__seen)).length,2);
 // 5) última parcela a vencer: sem pergunta
 await openList();await a.locator('#entryList [data-row-edit="'+id(4)+'"] .bill-main').click();await a.locator('#amount').fill('10,00');await a.locator('#saveEntry').click();await a.locator('#entryModal').waitFor({state:'hidden'});assert.equal((await a.evaluate(()=>window.__seen)).length,2);assert.equal((await rows()).find(x=>x.n===4).a,'10.00');
+// 6) lançar valor direto na lista: só aquela conta, sem pergunta nem confirmação
+await openList();const seenBefore=await a.evaluate(()=>window.__seen.length);const cell3=a.locator('#entryList [data-amount-edit="'+id(3)+'"]');await cell3.click();assert.equal(await a.locator('#entryModal.open').count(),0);await a.locator('#entryList .amount-editor input').fill('777,00');await a.locator('#entryList .amount-editor input').press('Enter');
+await a.waitForFunction(i=>Number(testUI.entries().find(e=>e.id===i).amount)===777,id(3));r=await rows();assert.equal(r.find(x=>x.n===3).a,'777.00');assert.equal(r.find(x=>x.n===4).a,'10.00');assert.equal(r.find(x=>x.n===2).a,'100.00');assert.equal(await a.evaluate(()=>window.__seen.length),seenBefore);
+// Esc cancela sem gravar; conta paga não tem campo editável
+await openList();await a.locator('#entryList [data-amount-edit="'+id(3)+'"]').click();await a.locator('#entryList .amount-editor input').fill('1,00');await a.locator('#entryList .amount-editor input').press('Escape');assert.equal((await rows()).find(x=>x.n===3).a,'777.00');assert.equal(await a.locator('#entryList .amount-editor').count(),0);assert.equal(await a.locator('#entryList [data-amount-edit="'+id(1)+'"]').count(),0);
 assert.deepEqual(a.errors,[]);
-console.log('PASS: conta sem valor (destaque, aviso, bloqueio de pagamento, totais ao informar) e pergunta de escopo (só este mês / este e próximos) em edições de séries.');
+console.log('PASS: valor direto na lista (só a conta tocada); conta sem valor (destaque, aviso, bloqueio de pagamento, totais ao informar) e pergunta de escopo (só este mês / este e próximos) em edições de séries.');
 await browser.close();server.close();await db.close();})().catch(e=>{console.error(e);process.exit(1)});

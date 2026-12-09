@@ -1,0 +1,14 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+import {fixtureDatabase} from './helpers/finance-db.mjs';
+const U='11111111-1111-4111-8111-111111111111',S='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+async function setup(){const db=await fixtureDatabase();await db.exec(fs.readFileSync(new URL('../supabase/migrations/20261209113000_allow_open_amount_entries.sql',import.meta.url),'utf8'));await db.exec(`set role authenticated;select set_config('request.jwt.claim.sub','${U}',false)`);return db;}
+const add=async(db,{amount=0,n=1,t=3,due='2026-12-10',status='pending'}={})=>(await db.query(`insert into public.financial_entries(description,amount,entry_type,due_date,month_ref,status,paid_at,recurrence_type,series_id,installment_number,installment_total,created_by) values($1,$2,'expense',$3,date_trunc('month',$3::date)::date,$4,case when $4='paid' then now() end,'monthly',$5,null,null,'${U}') returning id`,[`Fatura ${n}`,amount,due,status,S])).rows[0].id;
+const amounts=async db=>(await db.query('select amount::text a from public.financial_entries order by due_date')).rows.map(r=>r.a);
+test('conta com valor em aberto (0) pode ser criada; valor negativo continua proibido',async()=>{const db=await setup();try{await add(db,{amount:0});assert.deepEqual(await amounts(db),['0.00']);await assert.rejects(add(db,{amount:-1,n:2}),/amount_check/);}finally{await db.close()}});
+test('não é possível pagar conta sem valor; depois de informar o valor, paga normalmente',async()=>{const db=await setup();try{const id=await add(db,{amount:0});await assert.rejects(db.query("update public.financial_entries set status='paid',paid_at=now() where id=$1",[id]),/Informe o valor/);
+ await db.query("select public.edit_finance_entry($1,'single','Fatura 1',350.5,'expense',null,'2026-12-10')",[id]);assert.deepEqual(await amounts(db),['350.50']);
+ await db.query("update public.financial_entries set status='paid',paid_at=now() where id=$1",[id]);assert.equal((await db.query('select status from public.financial_entries')).rows[0].status,'paid');}finally{await db.close()}});
+test('informar o valor "somente esta" não altera as próximas em aberto; "esta e próximas" altera todas',async()=>{const db=await setup();try{const a=await add(db,{amount:0,n:1,due:'2026-12-10'});await add(db,{amount:0,n:2,due:'2027-01-10'});await add(db,{amount:0,n:3,due:'2027-02-10'});
+ await db.query("select public.edit_finance_entry($1,'single','Fatura 1',500,'expense',null,'2026-12-10')",[a]);assert.deepEqual(await amounts(db),['500.00','0.00','0.00']);
+ await db.query("select public.edit_finance_entry($1,'future','Fatura 1',600,'expense',null,'2026-12-10')",[a]);assert.deepEqual(await amounts(db),['600.00','600.00','600.00']);
+ await db.query("select public.edit_finance_entry($1,'single','Fatura 1',0,'expense',null,'2026-12-10')",[a]);assert.deepEqual(await amounts(db),['0.00','600.00','600.00']);}finally{await db.close()}});

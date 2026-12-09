@@ -435,3 +435,9 @@ html body #authView>p.muted{flex:1 0 auto;margin:0;padding:8px 22px calc(20px + 
  html body #authView .auth-form{padding:0 32px}
  html body #authView>p.muted{flex:none;border-radius:0 0 26px 26px;padding-bottom:26px}
 }
+
+/* Valor em aberto: destaque para não esquecer de informar o valor (ex.: fatura ainda não fechada). */
+html body #app .bill-row .bill-amount.is-open-amount,html body #app :is(#dashboardGroups,#entryList) .bill-amount.is-open-amount{background:#ffe9a8!important;color:#5c3b00!important;border:1px solid #f0c24a;border-radius:8px;padding:3px 8px;font-size:12.5px;font-weight:800;white-space:nowrap}
+html body #app #entryList .open-amount-note{flex-basis:100%;margin-top:6px;padding:7px 10px;border-radius:10px;background:#fff4cf;border:1px solid #f0c24a;color:#5c3b00;font-size:12px;font-weight:700}
+html body .app-dialog-actions button.is-choice{flex:1 1 100%;text-align:center;border:1px solid var(--link,#33415c)}
+html body .app-dialog-actions:has(.is-choice) button[data-dialog=cancel]{order:3;flex:1 1 100%}

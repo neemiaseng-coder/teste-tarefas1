@@ -45,6 +45,7 @@
     else if(data&&!data.already)await AppDialog.alert('Pronto! Agora você acessa o Meu Financeiro compartilhado com a permissão: '+LABEL[data.access_level]+'.',{title:'Convite aceito'});
    }
    const boot=await rpc('finance_bootstrap');if(boot.error)throw boot.error;
+   rpc('lunex_log_access',{p_event:'app_visit',p_product:'meu-financeiro',p_user_agent:navigator.userAgent}).then(()=>{},()=>{});
    await refresh();
   }
   async function refresh(){const {data,error}=await rpc('finance_sharing_list');if(error)throw error;state=data;access=data.my_access;applyMode();render()}

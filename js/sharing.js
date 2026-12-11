@@ -96,11 +96,11 @@
   // tela do link (antes do login)
   async function showInvite(){
    const tok=pendingToken(),box=$('inviteBanner');if(!tok||!box)return;
-   box.classList.remove('hidden');box.innerHTML='<b>Verificando convite…</b>';
+   box.classList.remove('hidden');box.innerHTML='<div class="invite-card"><b>Verificando convite…</b></div>';
    const {data,error}=await rpc('finance_invite_info',{p_token:tok});
-   if(error||!data){box.innerHTML='<b>Não foi possível verificar o convite.</b><span>Tente novamente em instantes.</span>';return}
-   if(!data.valid){box.classList.add('invite-invalid');box.innerHTML='<b>Este convite não está mais disponível</b><span>Status: '+esc(data.status)+'. Peça um novo link a quem compartilhou.</span>';clearToken();return}
-   box.innerHTML='<span class="invite-icon">🔑</span><span><b>'+esc(data.invited_by)+' convidou você para o Meu Financeiro</b><small>Permissão: '+LABEL[data.access_level]+' · válido até '+fmtDate(data.expires_at)+'</small><small>Crie sua conta abaixo ou entre, se já tiver uma.</small></span>';
+   if(error||!data){box.innerHTML='<div class="invite-card"><b>Não foi possível verificar o convite.</b><span>Tente novamente em instantes.</span></div>';return}
+   if(!data.valid){box.classList.add('invite-invalid');box.innerHTML='<div class="invite-card"><b>Este convite não está mais disponível</b><span>Status: '+esc(data.status)+'. Peça um novo link a quem compartilhou.</span></div>';clearToken();return}
+   box.innerHTML='<div class="invite-card"><span class="invite-icon">🔑</span><span><b>'+esc(data.invited_by)+' convidou você para o Meu Financeiro</b><small>Permissão: '+LABEL[data.access_level]+' · válido até '+fmtDate(data.expires_at)+'</small><small>Crie sua conta abaixo ou entre, se já tiver uma.</small></span></div>';
    const hero=document.querySelector('.auth-hero');if(hero){const h=hero.querySelector('h2'),t=hero.querySelector('p');if(h)h.textContent='Você recebeu um convite';if(t)t.textContent='Crie seu login para acessar o Meu Financeiro compartilhado com você.'}
    setMode('signup');
   }

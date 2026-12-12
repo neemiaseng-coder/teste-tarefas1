@@ -26,5 +26,13 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "id": "/teste-tarefas1/",
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://neemiaseng-coder.github.io/teste-tarefas1/manifest.webmanifest"
+    }
+  ],
+  "prefer_related_applications": false
 }
